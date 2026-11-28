@@ -193,14 +193,14 @@ function ToggleRow({
         </div>
       </div>
 
-      <label className="relative inline-flex items-center cursor-pointer shrink-0">
+      <label className="relative inline-flex items-center justify-center cursor-pointer shrink-0 touch-target lg:min-w-0 lg:min-h-0 px-1 -mr-1">
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="sr-only peer"
+          className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0 z-10"
         />
-        <div className="w-9 h-5 bg-[var(--bg-subtle)] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent-primary)]" />
+        <div className="w-9 h-5 bg-[var(--bg-subtle)] rounded-full relative peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent-primary)]" />
       </label>
     </div>
   );
@@ -219,7 +219,7 @@ function IdeThemePreview({ themeId }: { themeId: ThemeId }) {
 
   const sidebarBlock = (
     <div
-      className="w-24 p-1.5 text-[9px] flex flex-col gap-1 shrink-0 border"
+      className="w-[74px] sm:w-24 p-1.5 text-[9px] flex flex-col gap-1 shrink-0 border"
       style={{
         backgroundColor: p.bgPanel,
         borderColor: p.border,
@@ -227,7 +227,7 @@ function IdeThemePreview({ themeId }: { themeId: ThemeId }) {
         borderRadius: radius,
       }}
     >
-      <div className="text-[8px] uppercase tracking-wider opacity-60 px-1">
+      <div className="text-[7.5px] sm:text-[8px] uppercase tracking-wider opacity-60 px-0.5 truncate">
         Explorador
       </div>
       <div
@@ -281,7 +281,7 @@ function IdeThemePreview({ themeId }: { themeId: ThemeId }) {
         </div>
 
         <div
-          className="px-3 py-0.5 border text-[8.5px] opacity-80"
+          className="hidden min-[380px]:block px-3 py-0.5 border text-[8.5px] opacity-80 truncate"
           style={{
             backgroundColor: p.bgSurface,
             borderColor: p.border,
@@ -485,43 +485,54 @@ function SettingsDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm select-none"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl h-[680px] max-h-[90vh] bg-[var(--bg-panel)] border border-[var(--border-color)] rounded-[var(--ui-radius-lg)] shadow-2xl flex flex-col overflow-hidden text-xs text-[var(--text-main)] transition-colors"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-dialog-title"
+        className="w-full h-dvh sm:h-[680px] sm:max-h-[90dvh] sm:max-w-4xl bg-[var(--bg-panel)] border-0 sm:border sm:border-[var(--border-color)] rounded-none sm:rounded-[var(--ui-radius-lg)] shadow-2xl flex flex-col overflow-hidden text-xs text-[var(--text-main)] transition-colors pt-safe"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="h-11 px-4 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <SettingsIcon className="w-4 h-4 text-[var(--accent-primary)]" />
-            <span className="font-semibold text-sm text-[var(--text-main)]">
+        <div className="min-h-[48px] sm:h-11 px-4 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SettingsIcon className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
+            <span
+              id="settings-dialog-title"
+              className="font-semibold text-sm text-[var(--text-main)] truncate"
+            >
               Configurações da IDE
             </span>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
+            aria-label="Fechar configurações"
+            className="touch-target flex items-center justify-center p-1.5 rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition shrink-0"
             title="Fechar (Esc)"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Corpo */}
-        <div className="flex-1 flex overflow-hidden">
-          {/* Navegação Lateral */}
-          <nav className="w-56 bg-[var(--bg-app)] border-r border-[var(--border-subtle)] p-2.5 flex flex-col justify-between shrink-0 overflow-y-auto">
-            <div className="space-y-1">
+        {/* Corpo Responsivo (barra horizontal no mobile/tablet, coluna lateral no md+) */}
+        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+          <nav
+            aria-label="Seções de configuração"
+            className="w-full md:w-56 bg-[var(--bg-app)] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] p-2 md:p-2.5 flex flex-row md:flex-col justify-between shrink-0 overflow-x-auto md:overflow-y-auto no-scrollbar touch-scroll gap-1"
+          >
+            <div className="flex flex-row md:flex-col gap-1 md:space-y-1 md:gap-0 min-w-max md:min-w-0">
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => setActiveSection(item.id)}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--ui-radius)] text-xs transition text-left ${
+                    className={`touch-target-y flex items-center gap-2 md:gap-2.5 px-3 py-2 rounded-[var(--ui-radius)] text-xs transition text-left whitespace-nowrap shrink-0 md:w-full ${
                       isActive
                         ? 'bg-[var(--accent-soft)] text-[var(--text-main)] font-semibold'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle-soft)]'
@@ -535,8 +546,9 @@ function SettingsDialogContent({
             </div>
 
             <button
+              type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 px-3 py-2 rounded-[var(--ui-radius)] text-[11px] text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition mt-4"
+              className="hidden md:flex items-center gap-2 px-3 py-2 rounded-[var(--ui-radius)] text-[11px] text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition mt-4"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Restaurar padrões</span>
@@ -544,7 +556,7 @@ function SettingsDialogContent({
           </nav>
 
           {/* Conteúdo */}
-          <div className="flex-1 bg-[var(--bg-panel)] p-6 overflow-y-auto space-y-6">
+          <div className="flex-1 bg-[var(--bg-panel)] p-4 sm:p-6 overflow-y-auto touch-scroll min-w-0 min-h-0 space-y-6">
             {/* 1. APARÊNCIA & TEMAS */}
             {activeSection === 'appearance' && (
               <div className="space-y-6">
@@ -632,7 +644,7 @@ function SettingsDialogContent({
                     <button
                       type="button"
                       onClick={() => updateSettings({ accentOverride: 'theme' })}
-                      className={`px-3 py-1.5 rounded-[var(--ui-radius)] border text-xs transition flex items-center gap-2 ${
+                      className={`touch-target-y px-3 py-1.5 rounded-[var(--ui-radius)] border text-xs transition flex items-center gap-2 ${
                         settings.accentOverride === 'theme'
                           ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--text-main)] font-medium'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -651,7 +663,7 @@ function SettingsDialogContent({
                             key={key}
                             type="button"
                             onClick={() => updateSettings({ accentOverride: key })}
-                            className={`px-3 py-1.5 rounded-[var(--ui-radius)] border text-xs transition flex items-center gap-2 ${
+                            className={`touch-target-y px-3 py-1.5 rounded-[var(--ui-radius)] border text-xs transition flex items-center gap-2 ${
                               active
                                 ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--text-main)] font-medium'
                                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -670,7 +682,7 @@ function SettingsDialogContent({
                 </div>
 
                 {/* Densidade, Arredondamento & Posição */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-[var(--text-main)]">
                       Densidade Visual
@@ -687,7 +699,7 @@ function SettingsDialogContent({
                           key={val}
                           type="button"
                           onClick={() => updateSettings({ uiDensity: val })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
                             settings.uiDensity === val
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -715,7 +727,7 @@ function SettingsDialogContent({
                           key={val}
                           type="button"
                           onClick={() => updateSettings({ borderRadius: val })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
                             settings.borderRadius === val
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -742,7 +754,7 @@ function SettingsDialogContent({
                           key={val}
                           type="button"
                           onClick={() => updateSettings({ sidebarPosition: val })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
                             settings.sidebarPosition === val
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -834,14 +846,14 @@ function SettingsDialogContent({
                     <label className="text-xs font-semibold text-[var(--text-main)]">
                       Tamanho da Fonte
                     </label>
-                    <div className="grid grid-cols-6 gap-1.5">
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                       {(['12px', '13px', '14px', '16px', '18px', '20px'] as EditorFontSize[]).map(
                         (size) => (
                           <button
                             key={size}
                             type="button"
                             onClick={() => updateSettings({ fontSize: size })}
-                            className={`py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-center transition ${
+                            className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-center transition ${
                               settings.fontSize === size
                                 ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-bold'
                                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -864,7 +876,7 @@ function SettingsDialogContent({
                           key={tab}
                           type="button"
                           onClick={() => updateSettings({ tabSize: tab })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-center transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-center transition ${
                             settings.tabSize === tab
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-bold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -882,7 +894,7 @@ function SettingsDialogContent({
                   <label className="text-xs font-semibold text-[var(--text-main)]">
                     Espaçamento Entre Linhas
                   </label>
-                  <div className="grid grid-cols-3 gap-2 max-w-xs">
+                  <div className="grid grid-cols-3 gap-2 sm:max-w-xs">
                     {(
                       [
                         ['1.4', '1.4 (Justo)'],
@@ -894,7 +906,7 @@ function SettingsDialogContent({
                         key={lh}
                         type="button"
                         onClick={() => updateSettings({ lineHeight: lh })}
-                        className={`py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
+                        className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] transition ${
                           settings.lineHeight === lh
                             ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -965,13 +977,13 @@ function SettingsDialogContent({
                     <label className="text-xs font-semibold text-[var(--text-main)]">
                       Tamanho da Fonte do Terminal
                     </label>
-                    <div className="grid grid-cols-4 gap-1.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                       {(['11px', '12px', '13px', '14px'] as TerminalFontSize[]).map((size) => (
                         <button
                           key={size}
                           type="button"
                           onClick={() => updateSettings({ terminalFontSize: size })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-center transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-center transition ${
                             settings.terminalFontSize === size
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-bold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -999,7 +1011,7 @@ function SettingsDialogContent({
                           key={styleVal}
                           type="button"
                           onClick={() => updateSettings({ terminalCursorStyle: styleVal })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] font-mono transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border text-[11px] font-mono transition ${
                             settings.terminalCursorStyle === styleVal
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -1072,14 +1084,14 @@ function SettingsDialogContent({
                     </p>
                   </div>
 
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0 pt-0.5">
+                  <label className="relative inline-flex items-center justify-center cursor-pointer shrink-0 touch-target lg:min-w-0 lg:min-h-0 px-1 -mr-1">
                     <input
                       type="checkbox"
                       checked={optimize}
                       onChange={(e) => onToggleOptimize(e.target.checked)}
-                      className="sr-only peer"
+                      className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0 z-10"
                     />
-                    <div className="w-9 h-5 bg-[var(--bg-subtle)] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent-primary)]" />
+                    <div className="w-9 h-5 bg-[var(--bg-subtle)] rounded-full relative peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[var(--accent-primary)]" />
                   </label>
                 </div>
 
@@ -1103,7 +1115,7 @@ function SettingsDialogContent({
                           key={ms}
                           type="button"
                           onClick={() => updateSettings({ analyzeDelay: ms })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-[11px] transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-[11px] transition ${
                             settings.analyzeDelay === ms
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -1131,7 +1143,7 @@ function SettingsDialogContent({
                           key={steps}
                           type="button"
                           onClick={() => updateSettings({ maxSteps: steps })}
-                          className={`py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-[11px] transition ${
+                          className={`touch-target-y py-1.5 px-2 rounded-[var(--ui-radius)] border font-mono text-[11px] transition ${
                             settings.maxSteps === steps
                               ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] text-[var(--text-muted)]'
@@ -1158,8 +1170,8 @@ function SettingsDialogContent({
                   </p>
                 </div>
 
-                <div className="border border-[var(--border-subtle)] rounded-[var(--ui-radius)] overflow-hidden bg-[var(--bg-surface-soft)]">
-                  <table className="w-full text-left text-xs">
+                <div className="border border-[var(--border-subtle)] rounded-[var(--ui-radius)] overflow-x-auto bg-[var(--bg-surface-soft)]">
+                  <table className="w-full text-left text-xs min-w-[280px]">
                     <thead className="bg-[var(--bg-surface)] text-[var(--text-muted)] uppercase tracking-wider font-mono text-[10px] border-b border-[var(--border-subtle)]">
                       <tr>
                         <th className="py-2.5 px-3.5 font-semibold">Ação</th>
@@ -1196,14 +1208,24 @@ function SettingsDialogContent({
         </div>
 
         {/* Rodapé */}
-        <div className="h-12 px-5 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] flex items-center justify-between shrink-0">
-          <span className="text-[11px] text-[var(--text-muted)]">
+        <div className="min-h-[52px] sm:h-12 px-4 sm:px-5 pb-safe bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="touch-target-y flex md:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--ui-radius)] text-[11px] text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Restaurar padrões</span>
+          </button>
+
+          <span className="hidden md:inline text-[11px] text-[var(--text-muted)]">
             Preferências salvas automaticamente no navegador
           </span>
 
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-[var(--ui-radius)] bg-[var(--accent-primary)] hover:opacity-90 text-white transition font-medium text-xs shadow-sm"
+            className="touch-target-y px-4 py-1.5 rounded-[var(--ui-radius)] bg-[var(--accent-primary)] hover:opacity-90 text-white transition font-medium text-xs shadow-sm ml-auto md:ml-0"
           >
             Concluído
           </button>

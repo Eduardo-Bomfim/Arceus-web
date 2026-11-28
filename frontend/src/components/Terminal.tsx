@@ -8,6 +8,7 @@ import {
   WrapText,
   Copy,
   Check,
+  Terminal as TerminalIcon,
 } from 'lucide-react';
 import type { AnalyzeResponse, RunResponse, RunnerStatus, WaitingInputState } from '../types';
 import type { TerminalMessage, TerminalMessageType } from '../hooks/useArceusRunner';
@@ -337,7 +338,7 @@ export function Terminal({
 
   return (
     <div
-      className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] font-mono overflow-hidden relative"
+      className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] font-mono overflow-hidden relative min-w-0"
       style={{ fontSize: settings.terminalFontSize }}
       onClick={() => {
         const selection = window.getSelection();
@@ -346,68 +347,87 @@ export function Terminal({
         }
       }}
     >
-      {/* Ações sutis flutuantes no canto superior direito do terminal */}
+      {/* Barra superior discreta de utilidades (zero sobreposição de texto no mobile) */}
       <div
-        className="absolute top-2 right-3 z-10 flex items-center gap-1 opacity-75 hover:opacity-100 transition-opacity"
+        className="flex items-center justify-between gap-2 px-3 py-1 border-b border-[var(--border-faint)] bg-[var(--bg-panel-soft)] select-none shrink-0 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
-        {isProgramRunning && onAbort && (
+        <div className="flex items-center gap-2 min-w-0 text-[11px] text-[var(--text-muted)]">
+          <TerminalIcon className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
+          <span className="font-mono truncate">{promptShort}</span>
+          {optimize && (
+            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-400 font-mono shrink-0">
+              --opt
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          {isProgramRunning && onAbort && (
+            <button
+              type="button"
+              onClick={onAbort}
+              title="Interromper execução (Ctrl+C)"
+              className="touch-target-y flex items-center gap-1 px-2.5 py-1 rounded-[var(--ui-radius)] bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-[11px] font-medium transition mr-1"
+            >
+              <Square className="w-3 h-3 fill-current" />
+              <span>Parar</span>
+            </button>
+          )}
+
           <button
-            onClick={onAbort}
-            title="Interromper execução (Ctrl+C)"
-            className="flex items-center gap-1 px-2 py-1 rounded-[var(--ui-radius)] bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-[11px] font-sans font-medium transition"
+            type="button"
+            onClick={() => updateSettings({ terminalWrap: !settings.terminalWrap })}
+            aria-label={settings.terminalWrap ? 'Desativar quebra de linha' : 'Ativar quebra de linha'}
+            title={settings.terminalWrap ? 'Desativar quebra de linha' : 'Ativar quebra de linha'}
+            className={`touch-target flex items-center justify-center p-1.5 rounded-[var(--ui-radius)] transition ${
+              settings.terminalWrap
+                ? 'text-[var(--accent-primary)] bg-[var(--bg-subtle)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)]'
+            }`}
           >
-            <Square className="w-3 h-3 fill-current" />
-            <span>Parar</span>
+            <WrapText className="w-3.5 h-3.5" />
           </button>
-        )}
 
-        <button
-          onClick={() => updateSettings({ terminalWrap: !settings.terminalWrap })}
-          title={settings.terminalWrap ? 'Desativar quebra de linha' : 'Ativar quebra de linha'}
-          className={`p-1.5 rounded-[var(--ui-radius)] transition ${
-            settings.terminalWrap
-              ? 'text-[var(--accent-primary)] bg-[var(--bg-subtle)]'
-              : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)]'
-          }`}
-        >
-          <WrapText className="w-3.5 h-3.5" />
-        </button>
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void handleCopyAll()}
+              aria-label="Copiar saída do terminal"
+              title="Copiar saída do terminal"
+              className="touch-target flex items-center justify-center p-1.5 rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
+            >
+              {copiedLog ? (
+                <Check className="w-3.5 h-3.5 text-[var(--accent-secondary)]" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+            </button>
+          )}
 
-        {messages.length > 0 && (
           <button
-            onClick={() => void handleCopyAll()}
-            title="Copiar saída do terminal"
-            className="p-1.5 rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
+            type="button"
+            onClick={onClear}
+            aria-label="Limpar terminal"
+            title="Limpar terminal (Ctrl+L)"
+            className="touch-target flex items-center justify-center p-1.5 rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
           >
-            {copiedLog ? (
-              <Check className="w-3.5 h-3.5 text-[var(--accent-secondary)]" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
-        )}
-
-        <button
-          onClick={onClear}
-          title="Limpar terminal (Ctrl+L)"
-          className="p-1.5 rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
+        </div>
       </div>
 
       {/* Área rolável de mensagens + prompt */}
       <div
         ref={scrollRef}
-        className={`flex-1 overflow-y-auto px-4 py-3 leading-relaxed select-text space-y-1 ${
+        className={`flex-1 overflow-y-auto overflow-x-auto touch-scroll px-3 sm:px-4 py-3 leading-relaxed select-text space-y-1 min-w-0 ${
           settings.terminalWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
         }`}
       >
         {/* Saudação minimalista quando o terminal está limpo */}
         {messages.length === 0 && !isProgramRunning && (
-          <div className="pb-2 mb-1 space-y-2 select-none">
-            <div className="text-[var(--text-muted)] text-[11.5px] font-sans">
+          <div className="pb-2 mb-1 space-y-2.5 select-none">
+            <div className="text-[var(--text-muted)] text-[11.5px] font-sans leading-relaxed">
               Terminal interativo Arceus • Digite{' '}
               <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-main)] font-mono text-[11px]">
                 help
@@ -434,7 +454,7 @@ export function Terminal({
                   key={chip.cmd}
                   type="button"
                   onClick={() => void runCommandString(chip.cmd)}
-                  className="px-2 py-0.5 rounded-[var(--ui-radius)] bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] hover:text-[var(--text-main)] font-mono text-[11px] transition"
+                  className="touch-target-y px-3 sm:px-2 py-1 sm:py-0.5 rounded-[var(--ui-radius)] bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] hover:text-[var(--text-main)] font-mono text-[11px] transition flex items-center justify-center"
                 >
                   $ {chip.label}
                 </button>
@@ -454,12 +474,12 @@ export function Terminal({
           if (msg.type === 'command') {
             const p = (msg.meta?.prompt || '~/arceus-web/src').replace('~/arceus-web', '~');
             return (
-              <div key={msg.id} className="pt-1 flex items-baseline gap-1.5 font-medium">
+              <div key={msg.id} className="pt-1 flex items-baseline gap-1.5 font-medium flex-wrap">
                 {timeBadge}
                 <span className="text-[var(--accent-primary)] select-none shrink-0">
                   {p} $
                 </span>
-                <span className="text-[var(--text-main)]">{msg.text}</span>
+                <span className="text-[var(--text-main)] break-all">{msg.text}</span>
               </div>
             );
           }
@@ -564,37 +584,39 @@ export function Terminal({
         {waitingInput && (
           <form
             onSubmit={handleStdinSubmit}
-            className="flex items-center gap-2 mt-1.5 py-1.5 px-2.5 rounded-[var(--ui-radius)] bg-[var(--bg-panel)] border border-[var(--accent-border)]"
+            className="flex flex-col sm:flex-row sm:items-center gap-2 mt-1.5 p-2 sm:py-1.5 sm:px-2.5 rounded-[var(--ui-radius)] bg-[var(--bg-panel)] border border-[var(--accent-border)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="text-amber-400 font-semibold shrink-0">
+            <span className="text-amber-400 font-semibold shrink-0 text-xs">
               leia &apos;{waitingInput.varName}&apos; ({waitingInput.expectedType}) ›
             </span>
-            <input
-              ref={stdinInputRef}
-              type="text"
-              value={stdinValue}
-              onChange={(e) => setStdinValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.ctrlKey && e.key.toLowerCase() === 'c' && onAbort) {
-                  e.preventDefault();
-                  onAbort();
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <input
+                ref={stdinInputRef}
+                type="text"
+                value={stdinValue}
+                onChange={(e) => setStdinValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.ctrlKey && e.key.toLowerCase() === 'c' && onAbort) {
+                    e.preventDefault();
+                    onAbort();
+                  }
+                }}
+                className="touch-target-y flex-1 min-w-0 bg-transparent border-none outline-none text-[var(--text-main)] font-mono focus:ring-0 text-base sm:text-xs"
+                placeholder={
+                  waitingInput.expectedType === 'INTEIRO' ? 'Digite um inteiro...' : 'verdadeiro / falso'
                 }
-              }}
-              className="flex-1 bg-transparent border-none outline-none text-[var(--text-main)] font-mono focus:ring-0"
-              style={{ fontSize: settings.terminalFontSize }}
-              placeholder={
-                waitingInput.expectedType === 'INTEIRO' ? 'Digite um inteiro...' : 'verdadeiro / falso'
-              }
-              autoFocus
-            />
-            <button
-              type="submit"
-              className="p-1 text-[var(--accent-primary)] hover:opacity-80 rounded transition"
-              title="Enviar entrada (Enter)"
-            >
-              <CornerDownLeft className="w-3.5 h-3.5" />
-            </button>
+                autoFocus
+              />
+              <button
+                type="submit"
+                aria-label="Enviar entrada"
+                className="touch-target p-1.5 text-[var(--accent-primary)] bg-[var(--accent-soft)] sm:bg-transparent hover:opacity-80 rounded-[var(--ui-radius)] transition flex items-center justify-center shrink-0"
+                title="Enviar entrada (Enter)"
+              >
+                <CornerDownLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              </button>
+            </div>
           </form>
         )}
 
@@ -602,15 +624,10 @@ export function Terminal({
         {!waitingInput && !isProgramRunning && !isCommandRunning && (
           <form
             onSubmit={handleCommandSubmit}
-            className="flex items-center gap-1.5 pt-1"
+            className="flex items-center gap-1.5 pt-1 min-h-[44px] sm:min-h-0"
           >
             <span className="text-[var(--accent-primary)] font-semibold select-none shrink-0 flex items-center gap-1">
               <span>{promptShort}</span>
-              {optimize && (
-                <span className="text-[9.5px] px-1 py-0.2 rounded bg-amber-500/15 text-amber-400 font-normal">
-                  opt
-                </span>
-              )}
               <span>$</span>
             </span>
 
@@ -619,8 +636,7 @@ export function Terminal({
               {isFocused && settings.terminalCursorStyle !== 'bar' && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center whitespace-pre overflow-hidden"
-                  style={{ fontSize: settings.terminalFontSize }}
+                  className="pointer-events-none absolute inset-0 flex items-center whitespace-pre overflow-hidden text-base sm:text-xs"
                 >
                   <span className="invisible">{cmdInput.slice(0, caretOffset)}</span>
                   <span
@@ -653,18 +669,28 @@ export function Terminal({
                 onKeyDown={handleCommandKeyDown}
                 spellCheck={false}
                 autoComplete="off"
+                autoCapitalize="none"
                 aria-label="Prompt de comandos do terminal Arceus"
                 placeholder={
-                  messages.length === 0 ? 'Digite um comando (Tab completa, ↑↓ histórico)...' : ''
+                  messages.length === 0 ? 'Digite help ou um comando...' : ''
                 }
-                className={`w-full bg-transparent border-none outline-none text-[var(--text-main)] placeholder-[var(--text-faint)] font-mono focus:ring-0 p-0 ${
+                className={`touch-target-y w-full bg-transparent border-none outline-none text-[var(--text-main)] placeholder-[var(--text-faint)] font-mono focus:ring-0 p-0 text-base sm:text-xs ${
                   settings.terminalCursorStyle === 'bar'
                     ? 'caret-[var(--accent-primary)]'
                     : 'caret-transparent'
                 }`}
-                style={{ fontSize: settings.terminalFontSize }}
               />
             </div>
+
+            {cmdInput.trim().length > 0 && (
+              <button
+                type="submit"
+                aria-label="Executar comando no terminal"
+                className="touch-target flex sm:hidden items-center justify-center rounded-[var(--ui-radius)] bg-[var(--accent-soft)] text-[var(--accent-primary)] shrink-0"
+              >
+                <CornerDownLeft className="w-4 h-4" />
+              </button>
+            )}
           </form>
         )}
       </div>

@@ -58,24 +58,25 @@ export const TokensPanel = React.memo(function TokensPanel({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] text-xs overflow-hidden select-text transition-colors">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] select-none shrink-0">
+    <div className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] text-xs overflow-hidden select-text transition-colors min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-3.5 py-2 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] select-none shrink-0">
         <div className="flex items-center gap-2">
-          <Binary className="w-3.5 h-3.5 text-sky-400" />
+          <Binary className="w-3.5 h-3.5 text-sky-400 shrink-0" />
           <span className="font-semibold text-[var(--text-main)]">
             Tokens Léxicos ({tokens.length})
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {tokenTypes.length > 1 && (
             <select
+              aria-label="Filtrar por tipo de token"
               value={typeFilter}
               onChange={(e) => {
                 setTypeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] px-2 py-1 text-[var(--text-main)] outline-none text-[11px]"
+              className="touch-target-y bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] px-2.5 py-1 text-[var(--text-main)] outline-none text-xs sm:text-[11px]"
             >
               <option value="all">Todos os tipos</option>
               {tokenTypes.map((type) => (
@@ -86,8 +87,8 @@ export const TokensPanel = React.memo(function TokensPanel({
             </select>
           )}
 
-          <div className="relative">
-            <Search className="w-3 h-3 absolute left-2.5 top-2 text-[var(--text-muted)]" />
+          <div className="relative flex-1 min-w-[140px] sm:flex-none">
+            <Search className="w-3.5 h-3.5 sm:w-3 sm:h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               placeholder="Filtrar token / lexema..."
@@ -96,14 +97,14 @@ export const TokensPanel = React.memo(function TokensPanel({
                 setFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] pl-7 pr-2.5 py-1 text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none text-[11px] w-40 font-mono"
+              className="touch-target-y bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] pl-8 sm:pl-7 pr-2.5 py-1 text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none text-base sm:text-[11px] w-full sm:w-40 font-mono"
             />
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className="flex-1 overflow-auto touch-scroll min-w-0">
+        <table className="w-full text-left border-collapse text-xs min-w-[420px]">
           <thead className="bg-[var(--bg-panel)] text-[var(--text-muted)] sticky top-0 border-b border-[var(--border-subtle)] select-none text-[11px]">
             <tr>
               <th className="py-2 px-3.5 w-12 font-semibold">#</th>
@@ -159,29 +160,33 @@ export const TokensPanel = React.memo(function TokensPanel({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-3.5 py-1.5 bg-[var(--bg-panel-soft)] border-t border-[var(--border-faint)] text-[11px] text-[var(--text-muted)] select-none shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-3.5 py-1.5 bg-[var(--bg-panel-soft)] border-t border-[var(--border-faint)] text-[11px] text-[var(--text-muted)] select-none shrink-0">
           <span>
             Exibindo {(safePage - 1) * PAGE_SIZE + 1} –{' '}
             {Math.min(safePage * PAGE_SIZE, filteredTokens.length)} de {filteredTokens.length} tokens
           </span>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 ml-auto">
             <button
+              type="button"
+              aria-label="Página anterior"
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={safePage === 1}
-              className="p-1 rounded-[var(--ui-radius)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] disabled:opacity-30 transition"
+              className="touch-target flex items-center justify-center p-1.5 lg:p-1 rounded-[var(--ui-radius)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] disabled:opacity-30 transition"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
             </button>
             <span>
               Página {safePage} de {totalPages}
             </span>
             <button
+              type="button"
+              aria-label="Próxima página"
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
               disabled={safePage === totalPages}
-              className="p-1 rounded-[var(--ui-radius)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] disabled:opacity-30 transition"
+              className="touch-target flex items-center justify-center p-1.5 lg:p-1 rounded-[var(--ui-radius)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] disabled:opacity-30 transition"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
             </button>
           </div>
         </div>

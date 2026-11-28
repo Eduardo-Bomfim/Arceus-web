@@ -56,10 +56,10 @@ export const DiagnosticsPanel = React.memo(function DiagnosticsPanel({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] text-xs overflow-hidden select-text transition-colors">
-      <div className="flex items-center justify-between px-3.5 py-2 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] select-none shrink-0">
-        <div className="flex items-center gap-2">
-          <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
+    <div className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] text-xs overflow-hidden select-text transition-colors min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] select-none shrink-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
           <span className="font-semibold text-[var(--text-main)]">
             {errors.length} {errors.length === 1 ? 'problema' : 'problemas'}
           </span>
@@ -74,7 +74,7 @@ export const DiagnosticsPanel = React.memo(function DiagnosticsPanel({
         </span>
       </div>
 
-      <div className="flex-1 overflow-auto divide-y divide-[var(--border-faint)]">
+      <div className="flex-1 overflow-auto touch-scroll divide-y divide-[var(--border-faint)]">
         {errors.map((err, idx) => {
           const suggestion = getErrorSuggestion(err.message, err.phase);
 
@@ -82,7 +82,7 @@ export const DiagnosticsPanel = React.memo(function DiagnosticsPanel({
             <div
               key={idx}
               onClick={() => onSelectError?.(err.line, err.column)}
-              className="px-4 py-2.5 hover:bg-[var(--bg-subtle-soft)] cursor-pointer transition flex items-start gap-2.5 group"
+              className="touch-target-y px-3 sm:px-4 py-2.5 hover:bg-[var(--bg-subtle-soft)] cursor-pointer transition flex items-start gap-2.5 group"
             >
               <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
 

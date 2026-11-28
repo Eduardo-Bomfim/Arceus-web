@@ -47,21 +47,22 @@ export const SymbolTablePanel = React.memo(function SymbolTablePanel({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] text-xs overflow-hidden select-text transition-colors">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] select-none shrink-0">
+    <div className="flex flex-col h-full bg-[var(--bg-surface)] text-[var(--text-main)] text-xs overflow-hidden select-text transition-colors min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-3.5 py-2 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] select-none shrink-0">
         <div className="flex items-center gap-2">
-          <Database className="w-3.5 h-3.5 text-amber-400" />
+          <Database className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span className="font-semibold text-[var(--text-main)]">
             Tabela de Símbolos ({symbols.length})
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {uniqueScopes.length > 1 && (
             <select
+              aria-label="Filtrar por escopo"
               value={scopeFilter}
               onChange={(e) => setScopeFilter(e.target.value)}
-              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] px-2 py-1 text-[var(--text-main)] outline-none text-[11px]"
+              className="touch-target-y bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] px-2.5 py-1 text-[var(--text-main)] outline-none text-xs sm:text-[11px]"
             >
               <option value="all">Todos os escopos</option>
               {uniqueScopes.map((scope) => (
@@ -72,21 +73,21 @@ export const SymbolTablePanel = React.memo(function SymbolTablePanel({
             </select>
           )}
 
-          <div className="relative">
-            <Search className="w-3 h-3 absolute left-2.5 top-2 text-[var(--text-muted)]" />
+          <div className="relative flex-1 min-w-[140px] sm:flex-none">
+            <Search className="w-3.5 h-3.5 sm:w-3 sm:h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               placeholder="Filtrar nome ou tipo..."
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] pl-7 pr-2.5 py-1 text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none text-[11px] w-44 font-mono"
+              className="touch-target-y bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--ui-radius)] pl-8 sm:pl-7 pr-2.5 py-1 text-[var(--text-main)] placeholder-[var(--text-muted)] outline-none text-base sm:text-[11px] w-full sm:w-44 font-mono"
             />
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className="flex-1 overflow-auto touch-scroll min-w-0">
+        <table className="w-full text-left border-collapse text-xs min-w-[460px]">
           <thead className="bg-[var(--bg-panel)] text-[var(--text-muted)] sticky top-0 border-b border-[var(--border-subtle)] select-none text-[11px]">
             <tr>
               <th className="py-2 px-3.5 font-semibold">Identificador</th>
