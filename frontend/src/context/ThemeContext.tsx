@@ -110,6 +110,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.removeProperty('--border-glow');
     }
 
+    const activeThemeObj = THEMES.find((t) => t.id === theme);
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor && activeThemeObj) {
+      metaThemeColor.setAttribute('content', activeThemeObj.previewColors[0]);
+    }
+
     updateDynamicFavicon(theme);
   }, [theme, settings.accentOverride, settings.uiDensity, settings.borderRadius, settings.smoothAnimations]);
 
