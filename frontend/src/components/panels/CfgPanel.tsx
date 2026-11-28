@@ -282,12 +282,14 @@ function CfgFlowCanvas({
       {/* Botão de Fit View Rápido */}
       <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
         <button
+          type="button"
           onClick={handleFitView}
+          aria-label="Enquadrar grafo completo"
           title="Enquadrar Grafo Completo (Fit View)"
-          className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-white transition border border-[var(--border-color)] shadow-md text-xs flex items-center gap-1"
+          className="touch-target px-2.5 sm:p-1.5 rounded-[var(--ui-radius)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition border border-[var(--border-subtle)] shadow-md text-xs flex items-center justify-center gap-1"
         >
-          <Maximize2 className="w-3.5 h-3.5" />
-          <span className="text-[10px] hidden sm:inline">Enquadrar</span>
+          <Maximize2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+          <span className="text-[11px] sm:text-[10px]">Enquadrar</span>
         </button>
       </div>
 
@@ -310,7 +312,7 @@ function CfgFlowCanvas({
         />
         <Controls
           showInteractive={false}
-          className="!bg-[var(--bg-surface)] !border-[var(--border-color)] !shadow-xl !rounded-lg overflow-hidden [&>button]:!bg-transparent [&>button]:!border-b [&>button]:!border-[var(--border-color)] [&>button]:!text-[var(--text-main)] hover:[&>button]:!bg-[var(--bg-subtle)]"
+          className="!bg-[var(--bg-surface)] !border-[var(--border-color)] !shadow-xl !rounded-lg overflow-hidden [&>button]:!bg-transparent [&>button]:!border-b [&>button]:!border-[var(--border-color)] [&>button]:!text-[var(--text-main)] hover:[&>button]:!bg-[var(--bg-subtle)] [&>button]:!min-w-[44px] [&>button]:!min-h-[44px] lg:[&>button]:!min-w-0 lg:[&>button]:!min-h-0"
         />
         <MiniMap
           nodeStrokeWidth={3}
@@ -321,7 +323,7 @@ function CfgFlowCanvas({
             if (node.type === 'loop') return '#6366f1';
             return themeConfig.primaryColor;
           }}
-          className="!bg-[var(--bg-surface)] !border-[var(--border-color)] !rounded-lg !shadow-xl"
+          className="hidden sm:block !bg-[var(--bg-surface)] !border-[var(--border-color)] !rounded-lg !shadow-xl"
           maskColor="rgba(0, 0, 0, 0.65)"
         />
       </ReactFlow>

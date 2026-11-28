@@ -121,11 +121,12 @@ export const AstPanel = React.memo(function AstPanel({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-end">
           <div className="flex items-center rounded-[var(--ui-radius)] bg-[var(--bg-app)] p-0.5 border border-[var(--border-subtle)]">
             <button
+              type="button"
               onClick={() => setViewMode('split')}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--ui-radius)] text-[11px] transition ${
+              className={`touch-target-y flex items-center gap-1 px-2.5 sm:px-2 py-0.5 rounded-[var(--ui-radius)] text-[11px] transition ${
                 viewMode === 'split'
                   ? 'bg-[var(--bg-surface)] text-[var(--text-main)] font-medium shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -136,8 +137,9 @@ export const AstPanel = React.memo(function AstPanel({
               <span>Texto</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('tree')}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-[var(--ui-radius)] text-[11px] transition ${
+              className={`touch-target-y flex items-center gap-1 px-2.5 sm:px-2 py-0.5 rounded-[var(--ui-radius)] text-[11px] transition ${
                 viewMode === 'tree'
                   ? 'bg-[var(--bg-surface)] text-[var(--text-main)] font-medium shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -150,8 +152,9 @@ export const AstPanel = React.memo(function AstPanel({
           </div>
 
           <button
+            type="button"
             onClick={() => handleCopy(optimizedAst || rawAst)}
-            className="flex items-center gap-1 px-2 py-1 rounded-[var(--ui-radius)] text-[11px] bg-[var(--bg-app)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] transition border border-[var(--border-subtle)]"
+            className="touch-target-y flex items-center gap-1 px-2.5 sm:px-2 py-1 rounded-[var(--ui-radius)] text-[11px] bg-[var(--bg-app)] hover:bg-[var(--bg-subtle)] text-[var(--text-main)] transition border border-[var(--border-subtle)]"
           >
             {copied ? <Check className="w-3 h-3 text-[var(--accent-secondary)]" /> : <Copy className="w-3 h-3 text-[var(--text-muted)]" />}
             <span>{copied ? 'Copiado' : 'Copiar'}</span>
@@ -161,32 +164,32 @@ export const AstPanel = React.memo(function AstPanel({
 
       {/* Conteúdo: Modo Split View */}
       {viewMode === 'split' && (
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--border-faint)] overflow-hidden">
-          <div className="flex flex-col h-full overflow-hidden">
-            <div className="px-3.5 py-1.5 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] text-[var(--accent-primary)] font-semibold text-[11px] flex items-center justify-between shrink-0">
-              <span>AST Original (Tipos Anotados)</span>
-              <span className="text-[10px] text-[var(--text-muted)] font-normal">Pós-Semântico</span>
+        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 grid-rows-2 md:grid-rows-1 divide-y md:divide-y-0 md:divide-x divide-[var(--border-faint)] overflow-hidden">
+          <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
+            <div className="px-3.5 py-1.5 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] text-[var(--accent-primary)] font-semibold text-[11px] flex items-center justify-between gap-2 shrink-0">
+              <span className="truncate">AST Original (Tipos Anotados)</span>
+              <span className="text-[10px] text-[var(--text-muted)] font-normal shrink-0">Pós-Semântico</span>
             </div>
-            <div className="flex-1 p-3 overflow-auto whitespace-pre leading-relaxed select-text font-mono text-[11.5px] bg-[var(--bg-surface)]">
+            <div className="flex-1 p-3 overflow-auto touch-scroll whitespace-pre leading-relaxed select-text font-mono text-[11.5px] bg-[var(--bg-surface)]">
               {rawAst}
             </div>
           </div>
 
-          <div className="flex flex-col h-full overflow-hidden">
-            <div className="px-3.5 py-1.5 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] text-[var(--accent-secondary)] font-semibold text-[11px] flex items-center justify-between shrink-0">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-400" />
-                AST Otimizada (Constant Folding)
+          <div className="flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
+            <div className="px-3.5 py-1.5 bg-[var(--bg-panel-soft)] border-b border-[var(--border-faint)] text-[var(--accent-secondary)] font-semibold text-[11px] flex items-center justify-between gap-2 shrink-0">
+              <span className="flex items-center gap-1 truncate min-w-0">
+                <Sparkles className="w-3 h-3 text-amber-400 shrink-0" />
+                <span className="truncate">AST Otimizada (Constant Folding)</span>
               </span>
               {!optimizeEnabled && (
-                <span className="text-[var(--text-muted)] font-normal italic text-[10px]">
+                <span className="hidden sm:inline text-[var(--text-muted)] font-normal italic text-[10px] shrink-0">
                   Ative em Configurações (Ctrl+,)
                 </span>
               )}
             </div>
-            <div className="flex-1 p-3 overflow-auto whitespace-pre leading-relaxed select-text font-mono text-[11.5px] bg-[var(--bg-surface)]">
+            <div className="flex-1 p-3 overflow-auto touch-scroll whitespace-pre leading-relaxed select-text font-mono text-[11.5px] bg-[var(--bg-surface)]">
               {optimizedAst || (
-                <span className="text-[var(--text-muted)] italic font-sans text-xs">
+                <span className="text-[var(--text-muted)] italic font-sans text-xs whitespace-normal block">
                   Ative o Constant Folding (--opt) em Configurações &gt; Compilador (ou execute{' '}
                   <code className="font-mono text-[var(--accent-primary)]">opt on</code> no terminal) para dobrar expressões constantes.
                 </span>
@@ -198,28 +201,33 @@ export const AstPanel = React.memo(function AstPanel({
 
       {/* Conteúdo: Modo Árvore Interativa */}
       {viewMode === 'tree' && (
-        <div className="flex-1 overflow-auto p-3 space-y-0.5 select-text font-mono text-xs bg-[var(--bg-surface)]">
+        <div className="flex-1 overflow-auto touch-scroll p-3 space-y-0.5 select-text font-mono text-xs bg-[var(--bg-surface)] min-w-0">
           {(optimizeEnabled && optNodes.length > 0 ? optNodes : rawNodes).map((node) => {
             const isCollapsed = collapsedNodes[node.id];
 
             return (
               <div
                 key={node.id}
-                style={{ paddingLeft: `${node.depth * 20}px` }}
+                style={{ paddingLeft: `${node.depth * 14}px` }}
                 onClick={() => node.line && onSelectLine?.(node.line)}
-                className={`flex items-center gap-1.5 py-0.5 px-2 rounded-[3px] hover:bg-[var(--bg-subtle)] transition ${
+                className={`touch-target-y flex items-center gap-1.5 py-1 sm:py-0.5 px-2 rounded-[3px] hover:bg-[var(--bg-subtle)] transition min-w-max ${
                   node.line ? 'cursor-pointer hover:border-l-2 hover:border-[var(--accent-primary)]' : ''
                 }`}
               >
                 {node.depth > 0 && (
                   <button
-                    onClick={() => toggleCollapse(node.id)}
-                    className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                    type="button"
+                    aria-label={isCollapsed ? 'Expandir nó' : 'Recolher nó'}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleCollapse(node.id);
+                    }}
+                    className="touch-target flex items-center justify-center p-0.5 text-[var(--text-muted)] hover:text-[var(--text-main)] shrink-0"
                   >
                     {isCollapsed ? (
-                      <ChevronRight className="w-3 h-3" />
+                      <ChevronRight className="w-3.5 h-3.5 lg:w-3 lg:h-3" />
                     ) : (
-                      <ChevronDown className="w-3 h-3" />
+                      <ChevronDown className="w-3.5 h-3.5 lg:w-3 lg:h-3" />
                     )}
                   </button>
                 )}
