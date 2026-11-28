@@ -11,3 +11,11 @@ def test_health_endpoint():
     assert data["status"] == "ok"
     assert data["compiler"] == "arceus"
     assert data["python"].startswith("3.")
+
+
+def test_root_endpoint():
+    response = client.get("/")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "ok"
+    assert data["compiler"] == "arceus"
