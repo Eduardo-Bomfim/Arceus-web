@@ -23,6 +23,8 @@ interface ToolWindowHeaderProps {
   isMaximized: boolean;
   onToggleMaximize: () => void;
   onClose: () => void;
+  /** Em modo compacto mobile, oculta a aba Terminal (já no dock inferior) e controles de split desktop */
+  compactAnalysisOnly?: boolean;
 }
 
 export function ToolWindowHeader({
@@ -35,8 +37,9 @@ export function ToolWindowHeader({
   isMaximized,
   onToggleMaximize,
   onClose,
+  compactAnalysisOnly = false,
 }: ToolWindowHeaderProps) {
-  const tabs: Array<{
+  const allTabs: Array<{
     id: TabType;
     label: string;
     icon: React.ReactNode;
@@ -78,20 +81,25 @@ export function ToolWindowHeader({
     },
   ];
 
+  const tabs = compactAnalysisOnly
+    ? allTabs.filter((tab) => tab.id !== 'console')
+    : allTabs;
+
   return (
     <div
-      style={{ height: 'var(--ui-tab-h)' }}
-      className="flex items-center justify-between bg-[var(--bg-panel)] border-b border-[var(--border-subtle)] px-2 select-none overflow-x-auto no-scrollbar text-xs shrink-0 transition-colors"
+      style={{ minHeight: 'var(--ui-tab-h)' }}
+      className="flex items-center justify-between bg-[var(--bg-panel)] border-b border-[var(--border-subtle)] px-2 select-none text-xs shrink-0 transition-colors gap-1"
     >
-      {/* Abas limpas sem numeração poluída */}
-      <div className="flex items-center gap-1 h-full overflow-x-auto no-scrollbar py-1">
+      {/* Abas roláveis com área de toque confortável */}
+      <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto no-scrollbar touch-scroll py-1">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => onSelectTab(tab.id)}
-              className={`flex items-center gap-1.5 h-full px-2.5 rounded-[var(--ui-radius)] transition text-xs font-medium shrink-0 ${
+              className={`touch-target-y flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--ui-radius)] transition text-xs font-medium shrink-0 ${
                 isActive
                   ? 'bg-[var(--bg-surface)] text-[var(--text-main)] shadow-sm'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle-soft)]'
@@ -115,44 +123,52 @@ export function ToolWindowHeader({
         })}
       </div>
 
-      {/* Controles de layout do painel */}
-      <div className="flex items-center gap-0.5 text-[var(--text-muted)] pl-2 shrink-0">
-        <button
-          onClick={onTogglePanelPosition}
-          title={
-            panelPosition === 'bottom'
-              ? 'Mover painel para a lateral direita'
-              : 'Mover painel para a parte inferior'
-          }
-          className="p-1.5 rounded-[var(--ui-radius)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
-        >
-          {panelPosition === 'bottom' ? (
-            <PanelRight className="w-3.5 h-3.5" />
-          ) : (
-            <PanelBottom className="w-3.5 h-3.5" />
-          )}
-        </button>
+      {/* Controles de layout do painel (ocultos no modo compacto/mobile) */}
+      {!compactAnalysisOnly && (
+        <div className="hidden md:flex items-center gap-0.5 text-[var(--text-muted)] pl-2 shrink-0">
+          <button
+            type="button"
+            onClick={onTogglePanelPosition}
+            aria-label="Alternar posição do painel"
+            title={
+              panelPosition === 'bottom'
+                ? 'Mover painel para a lateral direita'
+                : 'Mover painel para a parte inferior'
+            }
+            className="touch-target p-1.5 rounded-[var(--ui-radius)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition flex items-center justify-center"
+          >
+            {panelPosition === 'bottom' ? (
+              <PanelRight className="w-3.5 h-3.5" />
+            ) : (
+              <PanelBottom className="w-3.5 h-3.5" />
+            )}
+          </button>
 
-        <button
-          onClick={onToggleMaximize}
-          title={isMaximized ? 'Restaurar tamanho' : 'Expandir painel'}
-          className="p-1.5 rounded-[var(--ui-radius)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
-        >
-          {isMaximized ? (
-            <Minimize2 className="w-3.5 h-3.5" />
-          ) : (
-            <Maximize2 className="w-3.5 h-3.5" />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleMaximize}
+            aria-label={isMaximized ? 'Restaurar tamanho do painel' : 'Expandir painel'}
+            title={isMaximized ? 'Restaurar tamanho' : 'Expandir painel'}
+            className="touch-target p-1.5 rounded-[var(--ui-radius)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition flex items-center justify-center"
+          >
+            {isMaximized ? (
+              <Minimize2 className="w-3.5 h-3.5" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5" />
+            )}
+          </button>
 
-        <button
-          onClick={onClose}
-          title="Recolher painel (Alt+4)"
-          className="p-1.5 rounded-[var(--ui-radius)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Recolher painel"
+            title="Recolher painel (Alt+4)"
+            className="touch-target p-1.5 rounded-[var(--ui-radius)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition flex items-center justify-center"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

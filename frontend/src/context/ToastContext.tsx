@@ -34,8 +34,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {/* Container de Toasts flutuantes */}
-      <div className="fixed bottom-8 right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
+      {/* Container de Toasts flutuantes (respeita barra inferior mobile e safe-area) */}
+      <div className="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] md:bottom-8 inset-x-3 md:inset-x-auto md:right-6 z-50 flex flex-col gap-2 md:max-w-sm pointer-events-none">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -54,10 +54,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <span className="flex-1 leading-snug">{toast.message}</span>
 
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
-              className="text-slate-400 hover:text-white transition p-0.5"
+              aria-label="Dispensar notificação"
+              className="touch-target flex items-center justify-center text-slate-400 hover:text-white transition p-0.5 -mr-1 lg:mr-0"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
             </button>
           </div>
         ))}

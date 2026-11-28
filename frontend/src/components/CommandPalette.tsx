@@ -16,6 +16,7 @@ import {
   PanelLeft,
   Terminal as TerminalIcon,
   Zap,
+  X,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { THEMES } from '../context/themePresets';
@@ -296,15 +297,18 @@ function CommandPaletteDialog({
 
   return (
     <div
-      className="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 flex items-start justify-center pt-16 px-4"
+      className="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 flex items-start justify-center pt-3 sm:pt-16 pb-safe px-2 sm:px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[var(--bg-panel)] border border-[var(--border-color)] rounded-[var(--ui-radius-lg)] shadow-2xl overflow-hidden flex flex-col select-none transition-colors"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Paleta de Comandos"
+        className="w-full max-w-2xl max-h-[88dvh] bg-[var(--bg-panel)] border border-[var(--border-color)] rounded-[var(--ui-radius-lg)] shadow-2xl overflow-hidden flex flex-col select-none transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Campo de Busca Principal */}
-        <div className="px-4 py-3 bg-[var(--bg-surface)] flex items-center gap-3 border-b border-[var(--border-subtle)]">
+        <div className="px-3 sm:px-4 py-2 sm:py-3 bg-[var(--bg-surface)] flex items-center gap-2 sm:gap-3 border-b border-[var(--border-subtle)]">
           <Search className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
           <input
             ref={inputRef}
@@ -317,29 +321,40 @@ function CommandPaletteDialog({
             }}
             onKeyDown={handleKeyDown}
             placeholder="Digite um comando, arquivo, exemplo ou tema..."
-            className="flex-1 bg-transparent border-none outline-none text-[var(--text-main)] placeholder-[var(--text-muted)] text-sm focus:ring-0"
+            className="touch-target-y flex-1 min-w-0 bg-transparent border-none outline-none text-[var(--text-main)] placeholder-[var(--text-muted)] text-base sm:text-sm focus:ring-0"
           />
           {query && (
             <button
+              type="button"
               onClick={() => setQuery('')}
-              className="text-[var(--text-muted)] hover:text-[var(--text-main)] text-xs px-1"
+              aria-label="Limpar busca"
+              className="touch-target flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] text-xs px-1"
             >
-              ✕
+              <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar paleta de comandos"
+            className="touch-target sm:hidden flex items-center justify-center rounded-[var(--ui-radius)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Abas de Filtro */}
-        <div className="flex items-center justify-between px-3 py-1.5 border-b border-[var(--border-faint)] bg-[var(--bg-panel)]">
-          <div className="flex items-center gap-1 text-xs overflow-x-auto no-scrollbar">
+        <div className="flex items-center justify-between px-2.5 sm:px-3 py-1.5 border-b border-[var(--border-faint)] bg-[var(--bg-panel)]">
+          <div className="flex items-center gap-1 text-xs overflow-x-auto no-scrollbar touch-scroll">
             {tabs.map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => {
                   setCurrentTab(tab);
                   setSelectedIndex(0);
                 }}
-                className={`px-2.5 py-1 rounded-[var(--ui-radius)] font-medium transition ${
+                className={`touch-target-y px-3 sm:px-2.5 py-1 rounded-[var(--ui-radius)] font-medium transition shrink-0 whitespace-nowrap ${
                   currentTab === tab
                     ? 'bg-[var(--bg-surface)] text-[var(--text-main)] shadow-sm'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)]'
@@ -350,13 +365,13 @@ function CommandPaletteDialog({
             ))}
           </div>
 
-          <span className="text-[10.5px] text-[var(--text-muted)] font-mono hidden sm:inline">
+          <span className="text-[10.5px] text-[var(--text-muted)] font-mono hidden sm:inline shrink-0 ml-2">
             Tab alterna categoria
           </span>
         </div>
 
         {/* Resultados */}
-        <div className="max-h-96 overflow-y-auto py-1.5 px-1.5 bg-[var(--bg-panel)] space-y-0.5">
+        <div className="flex-1 max-h-[60dvh] sm:max-h-96 overflow-y-auto touch-scroll py-1.5 px-1.5 bg-[var(--bg-panel)] space-y-0.5">
           {filteredCommands.length === 0 ? (
             <div className="p-8 text-center text-[var(--text-muted)] text-xs">
               Nenhum resultado encontrado para &quot;{query}&quot;
@@ -373,7 +388,7 @@ function CommandPaletteDialog({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between px-3 py-2 rounded-[var(--ui-radius)] cursor-pointer transition text-xs ${
+                  className={`touch-target-y flex items-center justify-between px-3 py-2 rounded-[var(--ui-radius)] cursor-pointer transition text-xs ${
                     isSelected
                       ? 'bg-[var(--accent-soft)] text-[var(--text-main)]'
                       : 'text-[var(--text-main)] hover:bg-[var(--bg-subtle-soft)]'
@@ -392,7 +407,7 @@ function CommandPaletteDialog({
                   </div>
 
                   {cmd.shortcut && (
-                    <kbd className="text-[10px] px-1.5 py-0.5 rounded font-mono ml-2 shrink-0 bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                    <kbd className="text-[10px] px-1.5 py-0.5 rounded font-mono ml-2 shrink-0 bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)] hidden sm:inline">
                       {cmd.shortcut}
                     </kbd>
                   )}
@@ -403,7 +418,7 @@ function CommandPaletteDialog({
         </div>
 
         {/* Rodapé discreto */}
-        <div className="px-3.5 py-2 bg-[var(--bg-surface)] border-t border-[var(--border-faint)] text-[10.5px] text-[var(--text-muted)] flex items-center justify-between">
+        <div className="hidden sm:flex px-3.5 py-2 bg-[var(--bg-surface)] border-t border-[var(--border-faint)] text-[10.5px] text-[var(--text-muted)] items-center justify-between">
           <div className="flex items-center gap-3">
             <span>↑↓ navegar</span>
             <span>↵ confirmar</span>

@@ -12,11 +12,13 @@ import { createErrorLinter } from './linter';
 import { getEditorThemeExtension } from './themes';
 import { createMiniLangCompletionSource } from './completion';
 import { useTheme } from '../context/ThemeContext';
+import { useViewport } from '../hooks/useViewport';
 import type { ErrorItem, SymbolInfo, ThemeId } from '../types';
 
 export interface CodeEditorRef {
   goToLine: (line: number, column?: number) => void;
   focus: () => void;
+  insertSnippet: (text: string, cursorBackOffset?: number) => void;
 }
 
 interface CodeEditorProps {
@@ -52,6 +54,7 @@ export const CodeEditor = forwardRef<CodeEditorRef, CodeEditorProps>(
   ) => {
     const cmRef = useRef<ReactCodeMirrorRef>(null);
     const { settings, themeConfig } = useTheme();
+    const { isMobile } = useViewport();
 
     useImperativeHandle(ref, () => ({
       goToLine(line: number, column = 1) {
@@ -71,6 +74,20 @@ export const CodeEditor = forwardRef<CodeEditorRef, CodeEditorProps>(
       },
       focus() {
         cmRef.current?.view?.focus();
+      },
+      insertSnippet(text: string, cursorBackOffset = 0) {
+        const view = cmRef.current?.view;
+        if (!view) return;
+
+        const { from, to } = view.state.selection.main;
+        const nextAnchor = from + text.length - cursorBackOffset;
+
+        view.dispatch({
+          changes: { from, to, insert: text },
+          selection: { anchor: nextAnchor },
+          scrollIntoView: true,
+        });
+        view.focus();
       },
     }));
 
@@ -132,7 +149,8 @@ export const CodeEditor = forwardRef<CodeEditorRef, CodeEditorProps>(
         ext.push(EditorView.lineWrapping);
       }
 
-      const effectiveMinimap = showMinimapProp !== undefined ? showMinimapProp : settings.showMinimap;
+      const effectiveMinimap =
+        (showMinimapProp !== undefined ? showMinimapProp : settings.showMinimap) && !isMobile;
       if (effectiveMinimap) {
         ext.push(
           showMinimap.compute(['doc'], () => ({
@@ -188,6 +206,7 @@ export const CodeEditor = forwardRef<CodeEditorRef, CodeEditorProps>(
       settings.showMinimap,
       settings.editorLineWrapping,
       settings.tabSize,
+      isMobile,
       typographyExtension,
     ]);
 
