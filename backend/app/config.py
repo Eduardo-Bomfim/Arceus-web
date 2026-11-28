@@ -21,3 +21,8 @@ else:
         "https://arceus-web.pages.dev",
         "*",
     ]
+
+CORS_ORIGIN_REGEX = os.getenv(
+    "CORS_ORIGIN_REGEX",
+    r"https://.*\.arceus-web\.pages\.dev" if not _raw_cors else "",
+)

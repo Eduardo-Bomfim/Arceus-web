@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: arceus-api
+    runtime: docker
+    plan: free
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: MAX_STEPS
+        value: "100000"
+      - key: EXECUTION_TIMEOUT_SECONDS
+        value: "10.0"
+      - key: CORS_ORIGINS
+        # Para restringir em produção, substitua "*" pela URL do Cloudflare Pages (ex: https://arceus-web.pages.dev)
+        value: "*"
+      - key: CORS_ORIGIN_REGEX
+        value: https://.*\.arceus-web\.pages\.dev
