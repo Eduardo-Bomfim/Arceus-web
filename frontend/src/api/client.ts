@@ -1,10 +1,10 @@
 import type { AnalyzeResponse, RunResponse } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
 export function getWsUrl(): string {
   if (API_BASE) {
-    const wsBase = API_BASE.replace(/^http/, 'ws');
+    const wsBase = API_BASE.replace(/^http/i, 'ws');
     return `${wsBase}/api/ws/run`;
   }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -58,12 +58,13 @@ export async function runProgramHttp(
   source: string,
   inputs: string[] = [],
   optimize = false,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  maxSteps = 100000
 ): Promise<RunResponse> {
   const res = await fetch(`${API_BASE}/api/run`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source, inputs, optimize }),
+    body: JSON.stringify({ source, inputs, optimize, max_steps: maxSteps }),
     signal,
   });
 
